@@ -150,7 +150,8 @@ body{font-family:'DM Sans',sans-serif;background:#e8ebe3;min-height:100vh;displa
     </div>
     <div class="fl">Location & Transport</div>
     <div class="ff" style="margin-bottom:8px"><div class="ffl">Home address</div><input id="ob-location" type="text" value="" style="font-size:13px;font-weight:500;color:var(--tx);background:none;border:none;outline:none;width:100%;font-family:'DM Sans',sans-serif"/></div>
-    <div style="margin-bottom:8px"><button id="loc-btn" onclick="useMyLocation()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--gp);color:var(--gm);border:none;border-radius:var(--rs2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">📍 Use my current location</button></div>
+    <div style="margin-bottom:4px"><button id="loc-btn" onclick="useMyLocation()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--gp);color:var(--gm);border:none;border-radius:var(--rs2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">📍 Use my current location</button></div>
+    <p style="font-size:11px;color:var(--t3);margin-bottom:8px">Enter city, zip code, or full address (e.g. Austin TX, 73301, or 123 Main St Austin TX). If location blocked — iPhone: Settings → Safari → Location → Allow · Android: tap 🔒 in browser bar → Location → Allow.</p>
     <div class="ff" style="margin-bottom:8px"><div class="ffl">Search radius</div><select id="ob-radius" style="font-size:14px;font-weight:500;color:var(--tx);background:none;border:none;outline:none;width:100%;font-family:'DM Sans',sans-serif"><option value="1000">Walking (0.6 mi)</option><option value="2000" selected>Short drive (1.2 mi)</option><option value="5000">Drive (3 mi)</option><option value="10000">Far drive (6 mi)</option></select></div>
     <div class="cr2" id="ob-transport"><div class="ch on" onclick="toggleSingle(this,'ob-transport')">🚶 Walking</div><div class="ch" onclick="toggleSingle(this,'ob-transport')">🚌 Bus</div><div class="ch" onclick="toggleSingle(this,'ob-transport')">🚗 Car</div></div>
     <div class="fl">Health Conditions</div>
@@ -395,7 +396,8 @@ body{font-family:'DM Sans',sans-serif;background:#e8ebe3;min-height:100vh;displa
     </div>
     <div class="fl">Location</div>
     <div class="ff" style="margin-bottom:8px"><div class="ffl">Home address</div><input id="s-location" type="text" placeholder="" style="font-size:13px;font-weight:500;color:var(--tx);background:none;border:none;outline:none;width:100%;font-family:'DM Sans',sans-serif"/></div>
-    <div style="margin-bottom:8px"><button onclick="useMyLocationSettings()" id="s-loc-btn" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--gp);color:var(--gm);border:none;border-radius:var(--rs2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">📍 Use my current location</button></div>
+    <div style="margin-bottom:4px"><button onclick="useMyLocationSettings()" id="s-loc-btn" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--gp);color:var(--gm);border:none;border-radius:var(--rs2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">📍 Use my current location</button></div>
+    <p style="font-size:11px;color:var(--t3);margin-bottom:8px">Enter city, zip code, or full address (e.g. Austin TX, 73301, or 123 Main St Austin TX). If location blocked — iPhone: Settings → Safari → Location → Allow · Android: tap 🔒 in browser bar → Location → Allow.</p>
     <div class="ff" style="margin-bottom:8px"><div class="ffl">Search radius</div><select id="s-radius" style="font-size:14px;font-weight:500;color:var(--tx);background:none;border:none;outline:none;width:100%;font-family:'DM Sans',sans-serif"><option value="1000">Walking (0.6 mi)</option><option value="2000" selected>Short drive (1.2 mi)</option><option value="5000">Drive (3 mi)</option><option value="10000">Far drive (6 mi)</option></select></div>
     <div class="fl">Health Conditions</div>
     <div class="cr2" id="s-conditions"><div class="ch" onclick="toggleMulti(this)">Type 2 Diabetes</div><div class="ch" onclick="toggleMulti(this)">Cardiovascular</div><div class="ch" onclick="toggleMulti(this)">Cancer history</div><div class="ch on" onclick="toggleMulti(this)">None</div></div>
@@ -919,6 +921,18 @@ function updateGoogleMap(lat, lng, query) {
   }
 }
 
+async function geocodeAddress(address) {
+  try {
+    const url = 'https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(address)+'&limit=1';
+    const res = await fetch(url, {headers:{'Accept-Language':'en','User-Agent':'Carefed/1.0'}});
+    const data = await res.json();
+    if(data && data.length > 0) {
+      return {lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon)};
+    }
+  } catch(e) {}
+  return null;
+}
+
 function updateStoreLocator(){
   const sub=document.getElementById('store-subtitle');
   if(sub) sub.textContent = UP.location || 'Find stores near you';
@@ -1101,7 +1115,8 @@ function useMyLocation(){
     btn.style.background='var(--gm)';
     btn.style.color='#fff';
     setTimeout(()=>{btn.textContent='📍 Use my current location';btn.style.background='var(--gp)';btn.style.color='var(--gm)';},2000);
-  },()=>{btn.textContent='📍 Use my current location';alert('Could not get location. Please type your address.');});
+  },()=>{
+    btn.textContent='📍 Use my current location';});
 }
 // Allergy tag management
 let tempAllergies = [];
@@ -1224,7 +1239,9 @@ function useMyLocationSettings() {
     } catch(e) {}
     btn.textContent = '✅ Location set!';
     setTimeout(()=>btn.textContent='📍 Use my current location', 2000);
-  }, () => { btn.textContent='📍 Use my current location'; });
+  }, () => {
+    btn.textContent = '📍 Use my current location';
+  });
 }
 
 function saveSettings() {
@@ -1245,6 +1262,12 @@ function saveSettings() {
   const sameLocation = UP.location === location;
   UP = {...UP, age, household, condition:conditions.length?conditions.join(', '):'None', budget:'$'+budget+'/week', location, radius, ebt, wic, language, avoid:[...settingsAllergies], lat:sameLocation?UP.lat:null, lng:sameLocation?UP.lng:null};
   localStorage.setItem('carefed_profile', JSON.stringify(UP));
+  // Geocode address if no GPS coords
+  if(!UP.lat && UP.location) {
+    geocodeAddress(UP.location).then(coords => {
+      if(coords) { UP.lat=coords.lat; UP.lng=coords.lng; localStorage.setItem('carefed_profile',JSON.stringify(UP)); }
+    });
+  }
   applyTranslations();
   renderHome();
   window._cachedStores = null;
@@ -1275,6 +1298,12 @@ function saveProfile(){
   const sameLocation = UP.location === location;
   UP={age,household,condition:conditions.length?conditions.join(', '):'None',budget:'$'+budget+'/week',location,radius,ebt,wic,transport,avoid,language,lat:sameLocation?UP.lat:null,lng:sameLocation?UP.lng:null};
   localStorage.setItem('carefed_profile',JSON.stringify(UP));
+  // Geocode address if no GPS coords
+  if(!UP.lat && UP.location) {
+    geocodeAddress(UP.location).then(coords => {
+      if(coords) { UP.lat=coords.lat; UP.lng=coords.lng; localStorage.setItem('carefed_profile',JSON.stringify(UP)); }
+    });
+  }
   applyTranslations();
   renderTodaysPicks();
   showMain('home');
@@ -1526,7 +1555,83 @@ function switchMode(m){
   if(m==='chat'){c.style.display='flex';s.style.display='none';mb.style.color='var(--gm)';mb.style.borderBottomColor='var(--gm)';mb.style.fontWeight='600';ms.style.color='var(--t3)';ms.style.borderBottomColor='transparent';ms.style.fontWeight='500';}
   else{c.style.display='none';s.style.display='block';ms.style.color='var(--gm)';ms.style.borderBottomColor='var(--gm)';ms.style.fontWeight='600';mb.style.color='var(--t3)';mb.style.borderBottomColor='transparent';mb.style.fontWeight='500';}
 }
-function simScan(){['Eggs','Brown rice','Spinach','Garlic','Sesame oil'].forEach(t=>{if(!scanTags.includes(t))scanTags.push(t);});renderTags();document.getElementById('gen-btn').style.display='block';}
+function simScan(){
+  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    // Create camera UI
+    const scanResult = document.getElementById('scan-result');
+    scanResult.innerHTML = `
+      <div style="position:relative;border-radius:var(--r);overflow:hidden;background:#000;margin-bottom:12px">
+        <video id="cam-video" autoplay playsinline style="width:100%;max-height:260px;display:block;object-fit:cover"></video>
+        <div style="position:absolute;inset:0;border:3px solid var(--gl);border-radius:var(--r);pointer-events:none"></div>
+        <button onclick="capturePhoto()" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:white;border:none;border-radius:50%;width:56px;height:56px;font-size:24px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)">📷</button>
+        <button onclick="stopCamera()" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.5);color:white;border:none;border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer">✕ Close</button>
+      </div>
+      <canvas id="cam-canvas" style="display:none"></canvas>
+      <p style="font-size:12px;color:var(--t3);text-align:center">Point camera at ingredients, then tap 📷</p>`;
+    
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})
+      .then(stream => {
+        const video = document.getElementById('cam-video');
+        if(video){ video.srcObject = stream; window._camStream = stream; }
+      })
+      .catch(() => {
+        scanResult.innerHTML = '<p style="color:var(--rd);font-size:13px">Camera access denied. Please type ingredients manually below.</p>';
+      });
+  } else {
+    document.getElementById('scan-result').innerHTML = '<p style="color:var(--rd);font-size:13px">Camera not supported on this device. Please type ingredients manually.</p>';
+  }
+}
+
+function stopCamera(){
+  if(window._camStream){ window._camStream.getTracks().forEach(t=>t.stop()); window._camStream=null; }
+  document.getElementById('scan-result').innerHTML='';
+}
+
+async function capturePhoto(){
+  const video = document.getElementById('cam-video');
+  const canvas = document.getElementById('cam-canvas');
+  if(!video||!canvas) return;
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video,0,0);
+  stopCamera();
+  
+  // Send to Claude AI to identify ingredients
+  const base64 = canvas.toDataURL('image/jpeg',0.8).split(',')[1];
+  const resultEl = document.getElementById('scan-result');
+  resultEl.innerHTML = '<div class="ai-loading"><div class="spinner"></div><span style="font-size:13px;color:var(--gm)">Identifying ingredients...</span></div>';
+  
+  try {
+    const res = await fetch('/api/claude', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:300,
+        messages:[{
+          role:'user',
+          content:[
+            {type:'image',source:{type:'base64',media_type:'image/jpeg',data:base64}},
+            {type:'text',text:'List only the food ingredients you can see in this image. Reply with just a comma-separated list of ingredient names, nothing else. Example: eggs, spinach, garlic, olive oil'}
+          ]
+        }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '';
+    const ingredients = text.split(',').map(t=>t.trim()).filter(Boolean);
+    if(ingredients.length){
+      ingredients.forEach(t=>{ if(t&&!scanTags.includes(t)) scanTags.push(t); });
+      renderTags();
+      document.getElementById('gen-btn').style.display='block';
+      resultEl.innerHTML = `<p style="font-size:13px;color:var(--gm);font-weight:500">✅ Found ${ingredients.length} ingredients! Tap Generate Recipe.</p>`;
+    } else {
+      resultEl.innerHTML = '<p style="font-size:13px;color:var(--t3)">Could not identify ingredients. Please add them manually.</p>';
+    }
+  } catch(e) {
+    resultEl.innerHTML = '<p style="color:var(--rd);font-size:13px">Could not analyze photo. Please add ingredients manually.</p>';
+  }
+}
 function addTag(){const i=document.getElementById('scan-add-input');i.value.split(',').forEach(v=>{const tt=v.trim();if(tt&&!scanTags.includes(tt))scanTags.push(tt);});i.value='';renderTags();document.getElementById('gen-btn').style.display=scanTags.length?'block':'none';}
 function removeTag(i){scanTags.splice(i,1);renderTags();document.getElementById('gen-btn').style.display=scanTags.length?'block':'none';}
 function renderTags(){document.getElementById('scan-tags').innerHTML=scanTags.map((tt,i)=>`<div style="display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:16px;background:var(--gp);color:var(--gm);font-size:12px;font-weight:500">${tt}<span onclick="removeTag(${i})" style="cursor:pointer;font-size:15px;line-height:1;padding:2px 3px">×</span></div>`).join('');}
