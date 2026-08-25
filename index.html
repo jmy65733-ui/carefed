@@ -151,7 +151,7 @@ body{font-family:'DM Sans',sans-serif;background:#e8ebe3;min-height:100vh;displa
     <div class="fl">Location & Transport</div>
     <div class="ff" style="margin-bottom:8px"><div class="ffl">Home address</div><input id="ob-location" type="text" value="" style="font-size:13px;font-weight:500;color:var(--tx);background:none;border:none;outline:none;width:100%;font-family:'DM Sans',sans-serif"/></div>
     <div style="margin-bottom:4px"><button id="loc-btn" onclick="useMyLocation()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--gp);color:var(--gm);border:none;border-radius:var(--rs2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">📍 Use my current location</button></div>
-    <p style="font-size:11px;color:var(--t3);margin-bottom:8px">Enter city, zip code, or full address (e.g. Austin TX, 73301, or 123 Main St Austin TX). If location blocked — iPhone: Settings → Safari → Location → Allow · Android: tap 🔒 in browser bar → Location → Allow.</p>
+    <p style="font-size:11px;color:var(--t3);margin-bottom:8px">Enter your city and state or full address (e.g. Austin TX or 123 Main St Austin TX). If location blocked — iPhone: Settings → Safari → Location → Allow · Android: tap 🔒 in browser bar → Location → Allow.</p>
     <div class="ff" style="margin-bottom:8px"><div class="ffl">Search radius</div><select id="ob-radius" style="font-size:14px;font-weight:500;color:var(--tx);background:none;border:none;outline:none;width:100%;font-family:'DM Sans',sans-serif"><option value="1000">Walking (0.6 mi)</option><option value="2000" selected>Short drive (1.2 mi)</option><option value="5000">Drive (3 mi)</option><option value="10000">Far drive (6 mi)</option></select></div>
     <div class="cr2" id="ob-transport"><div class="ch on" onclick="toggleSingle(this,'ob-transport')">🚶 Walking</div><div class="ch" onclick="toggleSingle(this,'ob-transport')">🚌 Bus</div><div class="ch" onclick="toggleSingle(this,'ob-transport')">🚗 Car</div></div>
     <div class="fl">Health Conditions</div>
@@ -397,7 +397,7 @@ body{font-family:'DM Sans',sans-serif;background:#e8ebe3;min-height:100vh;displa
     <div class="fl">Location</div>
     <div class="ff" style="margin-bottom:8px"><div class="ffl">Home address</div><input id="s-location" type="text" placeholder="" style="font-size:13px;font-weight:500;color:var(--tx);background:none;border:none;outline:none;width:100%;font-family:'DM Sans',sans-serif"/></div>
     <div style="margin-bottom:4px"><button onclick="useMyLocationSettings()" id="s-loc-btn" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--gp);color:var(--gm);border:none;border-radius:var(--rs2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">📍 Use my current location</button></div>
-    <p style="font-size:11px;color:var(--t3);margin-bottom:8px">Enter city, zip code, or full address (e.g. Austin TX, 73301, or 123 Main St Austin TX). If location blocked — iPhone: Settings → Safari → Location → Allow · Android: tap 🔒 in browser bar → Location → Allow.</p>
+    <p style="font-size:11px;color:var(--t3);margin-bottom:8px">Enter your city and state or full address (e.g. Austin TX or 123 Main St Austin TX). If location blocked — iPhone: Settings → Safari → Location → Allow · Android: tap 🔒 in browser bar → Location → Allow.</p>
     <div class="ff" style="margin-bottom:8px"><div class="ffl">Search radius</div><select id="s-radius" style="font-size:14px;font-weight:500;color:var(--tx);background:none;border:none;outline:none;width:100%;font-family:'DM Sans',sans-serif"><option value="1000">Walking (0.6 mi)</option><option value="2000" selected>Short drive (1.2 mi)</option><option value="5000">Drive (3 mi)</option><option value="10000">Far drive (6 mi)</option></select></div>
     <div class="fl">Health Conditions</div>
     <div class="cr2" id="s-conditions"><div class="ch" onclick="toggleMulti(this)">Type 2 Diabetes</div><div class="ch" onclick="toggleMulti(this)">Cardiovascular</div><div class="ch" onclick="toggleMulti(this)">Cancer history</div><div class="ch on" onclick="toggleMulti(this)">None</div></div>
@@ -923,11 +923,24 @@ function updateGoogleMap(lat, lng, query) {
 
 async function geocodeAddress(address) {
   try {
-    const url = 'https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(address)+'&limit=1';
-    const res = await fetch(url, {headers:{'Accept-Language':'en','User-Agent':'Carefed/1.0'}});
+    // Try with countrycodes=us first for better accuracy
+    const url = 'https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(address)+'&limit=1&countrycodes=us';
+    const res = await fetch(url, {headers:{'Accept-Language':'en'}});
     const data = await res.json();
     if(data && data.length > 0) {
-      return {lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon)};
+      const lat = parseFloat(data[0].lat);
+      const lng = parseFloat(data[0].lon);
+      // Sanity check - must be within continental US bounds
+      if(lat > 24 && lat < 50 && lng > -125 && lng < -65) {
+        return {lat, lng};
+      }
+    }
+    // Try without country restriction as fallback
+    const url2 = 'https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(address)+'&limit=1';
+    const res2 = await fetch(url2, {headers:{'Accept-Language':'en'}});
+    const data2 = await res2.json();
+    if(data2 && data2.length > 0) {
+      return {lat: parseFloat(data2[0].lat), lng: parseFloat(data2[0].lon)};
     }
   } catch(e) {}
   return null;
