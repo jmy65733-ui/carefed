@@ -4,8 +4,8 @@
   "description": "Healthy recipes with real grocery prices near you",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1a3a2a",
-  "theme_color": "#2d6a4f",
+  "background_color": "#16301f",
+  "theme_color": "#1f7a4d",
   "orientation": "portrait",
   "id": "com.carefed.app",
   "icons": [
