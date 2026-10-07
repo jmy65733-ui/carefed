@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#2d6a4f">
+<meta name="theme-color" content="#1f7a4d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Carefed">
@@ -13,13 +13,13 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap');
 :root{
-  --gd:#1a3a2a;--gm:#2d6a4f;--gl:#52b788;--gp:#d8f3dc;
-  --cr:#f8f9f4;--sd:#f0f2eb;--tx:#1a2017;--t2:#4a5244;--t3:#8a9483;
-  --bd:#dde3d8;--rs:#fee2e2;--rd:#dc2626;--am:#fef3c7;--at:#92400e;
+  --gd:#16301f;--gm:#1f7a4d;--gl:#8fd19e;--gp:#e4f2e6;
+  --cr:#f6f4ec;--sd:#ebe8dc;--tx:#1c261f;--t2:#4d5a50;--t3:#8a968c;
+  --bd:#d9ded3;--rs:#fbe4de;--rd:#b3261e;--am:#fce8b8;--at:#8a5a12;
   --r:14px;--rs2:8px;--nav:64px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'DM Sans',sans-serif;background:#e8ebe3;min-height:100vh;display:flex;justify-content:center;align-items:center;}
+body{font-family:'DM Sans',sans-serif;background:#e5e8df;min-height:100vh;display:flex;justify-content:center;align-items:center;}
 .phone{width:100%;max-width:430px;height:100svh;background:var(--cr);display:flex;flex-direction:column;position:relative;overflow:hidden;}
 @media(min-width:500px){.phone{height:780px;border-radius:40px;box-shadow:0 30px 80px rgba(0,0,0,.2);margin:20px;}}
 .screen{display:none;flex-direction:column;height:100%;overflow:hidden;}
@@ -103,7 +103,7 @@ body{font-family:'DM Sans',sans-serif;background:#e8ebe3;min-height:100vh;displa
 /* DETAIL OVERLAY */
 #detail-overlay{display:none;position:absolute;inset:0;background:var(--cr);z-index:300;overflow-y:auto;border-radius:inherit;}
 .dhero{background:var(--gd);padding:18px 18px 24px;flex-shrink:0;}
-.aibadge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:8px;background:linear-gradient(135deg,#d8f3dc,#b7e4c7);color:var(--gm);margin-bottom:10px;}
+.aibadge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:8px;background:linear-gradient(135deg,#e4f2e6,#cbe6cf);color:var(--gm);margin-bottom:10px;}
 .step{display:flex;gap:11px;margin-bottom:12px;align-items:flex-start;}
 .snum{width:24px;height:24px;background:var(--gm);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px;}
 /* MISC */
@@ -112,6 +112,24 @@ body{font-family:'DM Sans',sans-serif;background:#e8ebe3;min-height:100vh;displa
 .pchip{padding:7px 14px;border-radius:20px;font-size:13px;font-weight:500;border:1.5px solid var(--bd);color:var(--t2);cursor:pointer;background:var(--cr);margin:3px;}
 .pchip.on{background:var(--gm);color:#fff;border-color:var(--gm);}
 .pchip.ex{background:var(--rs);color:var(--rd);border-color:var(--rd);}
+/* ONBOARDING (flat paper form) */
+#screen-ob{overflow-y:auto;background:var(--cr);}
+#screen-ob::-webkit-scrollbar{display:none;}
+#screen-ob .fl{font-size:15px;font-weight:700;letter-spacing:-.01em;text-transform:none;color:var(--tx);margin:30px 0 12px;padding-top:12px;border-top:2px solid var(--tx);}
+#screen-ob .fl:first-child{margin-top:20px;}
+#screen-ob .ff,#screen-ob .trow{background:#fff;border:1.5px solid var(--tx);border-radius:6px;}
+#screen-ob .ffl{color:var(--t2);font-size:12px;font-weight:500;}
+#screen-ob .ch{border-radius:6px;border:1.5px solid var(--tx);background:#fff;color:var(--tx);}
+#screen-ob .ch.on{background:var(--gm);border-color:var(--gm);color:#fff;}
+#screen-ob .tog{border-radius:4px;background:var(--gm);}
+#screen-ob .tog.off{background:#b9c4bb;}
+#screen-ob .tog::after{border-radius:2px;}
+#screen-ob .trow{gap:16px;padding:14px;}
+#screen-ob .trow>div:first-child{flex:1;min-width:0;}
+#screen-ob .ffl{margin-bottom:6px;}
+#screen-ob #loc-btn{background:#fff!important;color:var(--tx)!important;border:1.5px solid var(--tx)!important;border-radius:6px!important;}
+#screen-ob .bp{background:var(--tx);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:600;padding:18px;margin-top:32px;}
+#screen-ob .bp:hover{background:var(--gm);}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -120,13 +138,13 @@ body{font-family:'DM Sans',sans-serif;background:#e8ebe3;min-height:100vh;displa
 <div class="phone">
 
 <!-- ONBOARDING -->
-<div class="screen active" id="screen-ob" style="background:var(--gd)">
-  <div style="padding:50px 28px 32px;flex-shrink:0">
-    <div id="ob-tagline" style="font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--gl);text-transform:uppercase;margin-bottom:14px">worry less · spend less · eat well</div>
-    <h1 style="font-family:'DM Serif Display',serif;font-size:44px;color:#fff;line-height:1.05;margin-bottom:10px">Care<span style="color:var(--gl)">fed</span></h1>
-    <p id="ob-desc" style="font-size:14px;color:rgba(255,255,255,.6);line-height:1.5">Healthy recipes built around your budget — and where to buy every ingredient nearby.</p>
+<div class="screen active" id="screen-ob">
+  <div style="background:var(--gd);padding:52px 24px 30px;flex-shrink:0">
+    <div style="font-family:'DM Serif Display',serif;font-size:40px;font-weight:400;color:#fff;line-height:1;margin-bottom:12px">Carefed</div>
+    <p id="ob-tagline" style="font-size:15px;font-weight:500;color:var(--gl);margin-bottom:8px">Eat well without blowing your budget</p>
+    <p id="ob-desc" style="font-size:13px;color:rgba(255,255,255,.62);line-height:1.5;max-width:34ch">Healthy recipes that fit your budget, with the nearest place to buy every ingredient.</p>
   </div>
-  <div style="background:var(--cr);border-radius:28px 28px 0 0;padding:24px 20px;flex:1;overflow-y:auto">
+  <div style="padding:8px 24px 48px;flex-shrink:0">
     <div class="fl">Household</div>
     <div class="frow">
       <div class="ff"><div class="ffl">Age</div><input id="ob-age" type="number" min="13" max="100" value="" style="font-size:14px;font-weight:500;color:var(--tx);background:none;border:none;outline:none;width:100%;font-family:'DM Sans',sans-serif"/></div>
@@ -150,10 +168,10 @@ body{font-family:'DM Sans',sans-serif;background:#e8ebe3;min-height:100vh;displa
     </div>
     <div class="fl">Location & Transport</div>
     <div class="ff" style="margin-bottom:8px"><div class="ffl">Home address</div><input id="ob-location" type="text" value="" style="font-size:13px;font-weight:500;color:var(--tx);background:none;border:none;outline:none;width:100%;font-family:'DM Sans',sans-serif"/></div>
-    <div style="margin-bottom:4px"><button id="loc-btn" onclick="useMyLocation()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--gp);color:var(--gm);border:none;border-radius:var(--rs2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">📍 Use my current location</button></div>
+    <div style="margin-bottom:4px"><button id="loc-btn" onclick="useMyLocation()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--gp);color:var(--gm);border:none;border-radius:var(--rs2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Use my location</button></div>
     <p style="font-size:11px;color:var(--t3);margin-bottom:8px">Enter your city and state or full address (e.g. Austin TX or 123 Main St Austin TX). If location blocked — iPhone: Settings → Safari → Location → Allow · Android: tap 🔒 in browser bar → Location → Allow.</p>
     <div class="ff" style="margin-bottom:8px"><div class="ffl">Search radius</div><select id="ob-radius" style="font-size:14px;font-weight:500;color:var(--tx);background:none;border:none;outline:none;width:100%;font-family:'DM Sans',sans-serif"><option value="1000">Walking (0.6 mi)</option><option value="2000" selected>Short drive (1.2 mi)</option><option value="5000">Drive (3 mi)</option><option value="10000">Far drive (6 mi)</option></select></div>
-    <div class="cr2" id="ob-transport"><div class="ch on" onclick="toggleSingle(this,'ob-transport')">🚶 Walking</div><div class="ch" onclick="toggleSingle(this,'ob-transport')">🚌 Bus</div><div class="ch" onclick="toggleSingle(this,'ob-transport')">🚗 Car</div></div>
+    <div class="cr2" id="ob-transport"><div class="ch on" onclick="toggleSingle(this,'ob-transport')">Walking</div><div class="ch" onclick="toggleSingle(this,'ob-transport')">Bus</div><div class="ch" onclick="toggleSingle(this,'ob-transport')">Car</div></div>
     <div class="fl">Health Conditions</div>
     <div class="cr2" id="ob-conditions"><div class="ch" onclick="toggleMulti(this)">Type 2 Diabetes</div><div class="ch" onclick="toggleMulti(this)">Cardiovascular</div><div class="ch" onclick="toggleMulti(this)">Cancer history</div><div class="ch on" onclick="toggleMulti(this)">None</div></div>
     <div class="fl">Allergies / Avoid</div>
@@ -172,7 +190,7 @@ body{font-family:'DM Sans',sans-serif;background:#e8ebe3;min-height:100vh;displa
     </div>
     <div class="fl">Language</div>
     <div class="cr2" id="ob-lang"><div class="ch on" onclick="toggleSingle(this,'ob-lang');previewLang('English')">English</div><div class="ch" onclick="toggleSingle(this,'ob-lang');previewLang('Español')">Español</div></div>
-    <button class="bp" onclick="saveProfile()">Get Started →</button>
+    <button class="bp" onclick="saveProfile()">See my recipes</button>
   </div>
 </div>
 
@@ -183,7 +201,7 @@ body{font-family:'DM Sans',sans-serif;background:#e8ebe3;min-height:100vh;displa
       <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--tx)">Carefed</div>
       <div onclick="openSettings()" style="width:34px;height:34px;background:var(--gp);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer" id="avatar">⚙️</div>
     </div>
-    <div id="home-tagline" style="font-size:11px;color:var(--t3);margin-bottom:12px">worry less · spend less · eat well</div>
+    <div id="home-tagline" style="font-size:12px;color:var(--t3);margin-bottom:12px">Eat well without blowing your budget</div>
     <div style="background:var(--sd);border-radius:var(--rs2);padding:10px 14px;display:flex;align-items:center;gap:8px;margin-bottom:12px">
       <span>🔍</span>
       <input id="search-input" type="text" placeholder="Search recipes or ingredients..." style="flex:1;border:none;background:none;outline:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--tx)" oninput="handleSearch(this.value)"/>
@@ -396,7 +414,7 @@ body{font-family:'DM Sans',sans-serif;background:#e8ebe3;min-height:100vh;displa
     </div>
     <div class="fl">Location</div>
     <div class="ff" style="margin-bottom:8px"><div class="ffl">Home address</div><input id="s-location" type="text" placeholder="" style="font-size:13px;font-weight:500;color:var(--tx);background:none;border:none;outline:none;width:100%;font-family:'DM Sans',sans-serif"/></div>
-    <div style="margin-bottom:4px"><button onclick="useMyLocationSettings()" id="s-loc-btn" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--gp);color:var(--gm);border:none;border-radius:var(--rs2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">📍 Use my current location</button></div>
+    <div style="margin-bottom:4px"><button onclick="useMyLocationSettings()" id="s-loc-btn" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--gp);color:var(--gm);border:none;border-radius:var(--rs2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Use my location</button></div>
     <p style="font-size:11px;color:var(--t3);margin-bottom:8px">Enter your city and state or full address (e.g. Austin TX or 123 Main St Austin TX). If location blocked — iPhone: Settings → Safari → Location → Allow · Android: tap 🔒 in browser bar → Location → Allow.</p>
     <div class="ff" style="margin-bottom:8px"><div class="ffl">Search radius</div><select id="s-radius" style="font-size:14px;font-weight:500;color:var(--tx);background:none;border:none;outline:none;width:100%;font-family:'DM Sans',sans-serif"><option value="1000">Walking (0.6 mi)</option><option value="2000" selected>Short drive (1.2 mi)</option><option value="5000">Drive (3 mi)</option><option value="10000">Far drive (6 mi)</option></select></div>
     <div class="fl">Health Conditions</div>
@@ -884,7 +902,7 @@ function setMapMarkers(stores, userLat, userLng) {
   // User marker
   if(userLat && userLng) {
     const userIcon = L.divIcon({
-      html:'<div style="background:#1a3a2a;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)">📍</div>',
+      html:'<div style="background:#16301f;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)">📍</div>',
       iconSize:[30,30],iconAnchor:[15,15],className:''
     });
     const um = L.marker([userLat,userLng],{icon:userIcon}).addTo(_map).bindPopup('<b>Your location</b>');
@@ -895,7 +913,7 @@ function setMapMarkers(stores, userLat, userLng) {
   stores.forEach(s=>{
     if(!s.lat||!s.lng) return;
     const icon = L.divIcon({
-      html:`<div style="background:#2d6a4f;color:#fff;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:700;white-space:nowrap;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${s.name.split(' ')[0]}</div>`,
+      html:`<div style="background:#1f7a4d;color:#fff;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:700;white-space:nowrap;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${s.name.split(' ')[0]}</div>`,
       iconSize:[null,null],iconAnchor:[0,0],className:''
     });
     const m = L.marker([s.lat,s.lng],{icon}).addTo(_map).bindPopup(`<b>${s.name}</b><br>${s.dist||''}`);
@@ -1127,9 +1145,9 @@ function useMyLocation(){
     btn.textContent='✅ Location set!';
     btn.style.background='var(--gm)';
     btn.style.color='#fff';
-    setTimeout(()=>{btn.textContent='📍 Use my current location';btn.style.background='var(--gp)';btn.style.color='var(--gm)';},2000);
+    setTimeout(()=>{btn.textContent='Use my location';btn.style.background='var(--gp)';btn.style.color='var(--gm)';},2000);
   },()=>{
-    btn.textContent='📍 Use my current location';});
+    btn.textContent='Use my location';});
 }
 // Allergy tag management
 let tempAllergies = [];
@@ -1251,9 +1269,9 @@ function useMyLocationSettings() {
       }
     } catch(e) {}
     btn.textContent = '✅ Location set!';
-    setTimeout(()=>btn.textContent='📍 Use my current location', 2000);
+    setTimeout(()=>btn.textContent='Use my location', 2000);
   }, () => {
-    btn.textContent = '📍 Use my current location';
+    btn.textContent = 'Use my location';
   });
 }
 
@@ -1663,8 +1681,8 @@ async function genFromScan(){
 
 // ── TRANSLATIONS ──
 const T={
-  English:{heartRecipes:'Heart recipes to build your profile',appTagline:'worry less · spend less · eat well',dailyTitle:'✨ Today\'s Picks',trendingTitle:'🔥 Trending Now',allTitle:'All Recipes',filterSummaryAll:'All recipes'},
-  Español:{heartRecipes:'Dale ❤️ a recetas para crear tu perfil',appTagline:'menos estrés · menos gasto · come bien',dailyTitle:'✨ Selecciones de Hoy',trendingTitle:'🔥 Lo que está de moda',allTitle:'Todas las Recetas',filterSummaryAll:'Todas las recetas'}
+  English:{heartRecipes:'Heart recipes to build your profile',appTagline:'Eat well without blowing your budget',dailyTitle:'✨ Today\'s Picks',trendingTitle:'🔥 Trending Now',allTitle:'All Recipes',filterSummaryAll:'All recipes'},
+  Español:{heartRecipes:'Dale ❤️ a recetas para crear tu perfil',appTagline:'Come bien sin gastar de más',dailyTitle:'✨ Selecciones de Hoy',trendingTitle:'🔥 Lo que está de moda',allTitle:'Todas las Recetas',filterSummaryAll:'Todas las recetas'}
 };
 function t(key){return T[UP.language||'English']?.[key]||T.English[key]||key;}
 function applyTranslations(){
