@@ -247,10 +247,17 @@ body{font-family:'Figtree',sans-serif;background:#e5e8df;min-height:100vh;displa
         <div class="ftab" onclick="filterHealth('Heart-healthy',this)">Heart</div>
         <div class="ftab" onclick="filterHealth('Low processed food',this)">Low processed</div>
       </div>
+      <div class="flabel">Time to cook</div>
+      <div class="ftabs" id="time-tabs" style="margin-bottom:6px">
+        <div class="ftab on" onclick="filterTime('any',this)">Any</div>
+        <div class="ftab" onclick="filterTime('10',this)">10 min or less</div>
+        <div class="ftab" onclick="filterTime('15',this)">15 min or less</div>
+        <div class="ftab" onclick="filterTime('30',this)">30 min or less</div>
+      </div>
       <div class="flabel">Quick Filters</div>
       <div class="ftabs" id="quick-tabs" style="margin-bottom:8px">
         <div class="ftab on" onclick="filterQuick('all',this)">All</div>
-        <div class="ftab" onclick="filterQuick('quick',this)">Quick</div>
+        <div class="ftab" onclick="filterQuick('nostove',this)">No stove</div>
         <div class="ftab" onclick="filterQuick('budget',this)">Budget</div>
         <div class="ftab" onclick="filterQuick('plant',this)">Plant based</div>
       </div>
@@ -268,6 +275,12 @@ body{font-family:'Figtree',sans-serif;background:#e5e8df;min-height:100vh;displa
     <div id="top-rated-sec" style="display:none">
       <div class="sh"><span style="font-size:16px;font-weight:600;color:var(--tx)">Your top rated</span><span style="font-size:11px;color:var(--t3)">Based on your ratings</span></div>
       <div id="top-rated-list" style="padding:0 20px"></div>
+    </div>
+    <!-- Ready in 10 minutes -->
+    <div id="quick-sec" style="display:none">
+      <div class="sh"><span style="font-size:16px;font-weight:600;color:var(--tx)" id="quick-title">Ready in 10 minutes</span><button onclick="showQuickAll()" style="font-size:12px;color:var(--gm);font-weight:500;background:none;border:none;cursor:pointer" id="quick-more">See all</button></div>
+      <div style="margin:0 20px 10px"><p style="font-size:12px;color:var(--t3);line-height:1.5" id="quick-sub">For the days you have no time</p></div>
+      <div id="quick-list" style="padding:0 20px"></div>
     </div>
     <!-- Today's Picks (personalized algorithm) -->
     <div id="ai-daily-sec">
@@ -601,6 +614,7 @@ let currentSearch = '';
 let currentCount = 'any';
 let currentHealth = 'all';
 let currentQuick = 'all';
+let currentTime = 'any';
 let storeFilters = {ebt:false,wic:false,sale:false};
 let currentDetailId = null;
 let ratings = JSON.parse(localStorage.getItem('carefed_ratings')||'{}');
@@ -664,6 +678,39 @@ function renderCard(id, rObj) {
 }
 
 
+function isNoStove(r){
+  const txt=(r.steps||[]).join(' ').toLowerCase();
+  return !/\b(heat|cook|saut[eé]|fry|simmer|boil|bake|roast|grill|toast|sear|steam|preheat|stove|skillet|pot|pan|oven)\b/.test(txt);
+}
+function filterTime(n,el){
+  currentTime=n;
+  document.querySelectorAll('#time-tabs .ftab').forEach(t=>t.classList.remove('on'));
+  if(el) el.classList.add('on');
+  renderHome();
+}
+function showQuickAll(){
+  const tabs=document.querySelectorAll('#time-tabs .ftab');
+  filterTime('10',tabs[1]);
+  const p=document.getElementById('filter-panel');
+  if(p&&p.style.display==='none') toggleFilters();
+  const t=document.getElementById('all-sec'); if(t) t.scrollIntoView({behavior:'smooth'});
+}
+function renderQuickSec(){
+  const sec=document.getElementById('quick-sec'); const list=document.getElementById('quick-list');
+  if(!sec||!list) return;
+  const es=UP.language==='Español';
+  const filtersOn = currentSearch || currentTime!=='any' || currentQuick!=='all' || currentHealth!=='all' || currentCount!=='any' || currentRegion!=='all';
+  if(filtersOn){ sec.style.display='none'; return; }
+  const ids=Object.keys(R).filter(id=>!R[id].ai && parseInt(R[id].time)<=10 && !/dessert|bark|snickers|smoothie|peach/i.test(R[id].name));
+  const picks=getPersonalizedIds(ids).slice(0,3);
+  if(!picks.length){ sec.style.display='none'; return; }
+  document.getElementById('quick-title').textContent=es?'Listas en 10 minutos':'Ready in 10 minutes';
+  document.getElementById('quick-sub').textContent=es?'Para los días sin tiempo':'For the days you have no time';
+  document.getElementById('quick-more').textContent=es?'Ver todas':'See all';
+  list.innerHTML=picks.map(id=>renderCard(id)).join('');
+  sec.style.display='block';
+}
+
 function getFilteredIds() {
   return Object.keys(R).filter(id => {
     const r = R[id];
@@ -671,7 +718,8 @@ function getFilteredIds() {
     if(currentSearch && !(r.name+r.cuisine+r.badge+(r.name_es||'')).toLowerCase().includes(currentSearch)) return false;
     if(currentCount !== 'any' && r.count !== parseInt(currentCount)) return false;
     if(currentHealth !== 'all' && r.badge !== currentHealth) return false;
-    if(currentQuick === 'quick' && parseInt(r.time) > 15) return false;
+    if(currentTime !== 'any' && parseInt(r.time) > parseInt(currentTime)) return false;
+    if(currentQuick === 'nostove' && !isNoStove(r)) return false;
     if(currentQuick === 'budget' && parseFloat(r.cost.replace('$','')) > 4) return false;
     if(currentQuick === 'plant') {
       const kw = ['bean','lentil','tofu','veggie','vegetable','chickpea','spinach','potato','tomato','rice','noodle','salad','soup','oat','edamame','mushroom','kefir'];
@@ -788,6 +836,7 @@ function renderHome() {
   if(topRatedIds.length>0&&topSec&&topList){topSec.style.display='block';topList.innerHTML=topRatedIds.map(id=>renderCard(id)).join('');}
   else if(topSec){topSec.style.display='none';}
   renderDailyList();
+  renderQuickSec();
   genAIRecs();
 }
 
